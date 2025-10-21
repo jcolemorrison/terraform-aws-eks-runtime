@@ -44,6 +44,12 @@ variable "node_group_min_size" {
   default     = 2
 }
 
+variable "node_group_instance_types" {
+  description = "List of instance types for the EKS node group. Defaults to [\"t3.medium\"] if not specified"
+  type        = list(string)
+  default     = null
+}
+
 variable "eks_remote_access_ec2_kepair_name" {
   description = "Name of the EC2 key pair for remote access to EKS nodes"
   type        = string

@@ -30,6 +30,7 @@ resource "aws_eks_node_group" "node_group" {
   node_role_arn   = aws_iam_role.eks_node_group.arn
   subnet_ids      = var.private_subnet_ids
   version         = var.eks_cluster_version
+  instance_types  = var.node_group_instance_types
 
   scaling_config {
     desired_size = var.node_group_desired_size

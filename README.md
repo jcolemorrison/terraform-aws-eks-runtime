@@ -32,6 +32,7 @@ module "eks" {
   node_group_desired_size = 3
   node_group_min_size     = 2
   node_group_max_size     = 5
+  node_group_instance_types = ["t3.medium"]  # Cost-efficient option
   
   eks_remote_access_ec2_kepair_name      = "my-key-pair"
   eks_remote_access_security_group_id    = "sg-12345678"
@@ -57,6 +58,7 @@ module "eks" {
 | node_group_desired_size | Desired number of nodes in the EKS node group | `number` | `2` | no |
 | node_group_max_size | Maximum number of nodes in the EKS node group | `number` | `5` | no |
 | node_group_min_size | Minimum number of nodes in the EKS node group | `number` | `2` | no |
+| node_group_instance_types | List of instance types for the EKS node group. AWS defaults to ["t3.medium"] if not specified | `list(string)` | `null` | no |
 | node_group_max_unavailable | Maximum number of nodes that can be unavailable during an update | `number` | `1` | no |
 | node_group_tags | Additional tags for the EKS node group | `map(string)` | `{}` | no |
 
@@ -78,7 +80,7 @@ module "eks" {
 This module creates:
 
 1. **EKS Cluster** in private subnets with both public and private endpoint access
-2. **Managed Node Group** with t3.medium instances
+2. **Managed Node Group** with t3.medium instances (configurable)
 3. **IAM Roles** for cluster and node group with required AWS managed policies
 4. **OIDC Provider** for enabling IRSA for workloads
 5. **KMS Key** for encrypting Kubernetes secrets at rest
