@@ -10,13 +10,16 @@ Terraform module for deploying a production-ready Amazon EKS cluster with manage
 - **OIDC Provider** for IAM Roles for Service Accounts (IRSA)
 - **KMS Encryption** for Kubernetes secrets
 - **CloudWatch Logging** for all control plane components
-- **EC2 SSH Access** to worker nodes via key pair
+- **SSM Session Manager** for secure node access without SSH
+- **Optional SSH Access** via EC2 key pair (SSM recommended)
 
 ## Prerequisites
 
 - VPC with private subnets
-- EC2 key pair for node access
-- Security group for SSH access to nodes
+- (Optional) EC2 key pair for SSH access to nodes
+- (Optional) Security group for SSH access to nodes
+
+**Note:** SSH access is optional. The module includes SSM (AWS Systems Manager Session Manager) permissions by default, which is the recommended way to access nodes securely without managing SSH keys.
 
 ## Usage
 
@@ -34,8 +37,9 @@ module "eks" {
   node_group_max_size     = 5
   node_group_instance_types = ["t3.medium"]  # Cost-efficient option
   
-  eks_remote_access_ec2_kepair_name      = "my-key-pair"
-  eks_remote_access_security_group_id    = "sg-12345678"
+  # Optional: SSH access (not recommended, use SSM instead)
+  # eks_remote_access_ec2_keypair_name      = "my-key-pair"
+  # eks_remote_access_security_group_id     = "sg-12345678"
   
   node_group_tags = {
     Environment = "production"
@@ -50,8 +54,8 @@ module "eks" {
 |------|-------------|------|---------|:--------:|
 | cluster_name | The name of the EKS cluster | `string` | n/a | yes |
 | private_subnet_ids | List of private subnet IDs for the EKS cluster | `list(string)` | n/a | yes |
-| eks_remote_access_ec2_kepair_name | Name of the EC2 key pair for remote access to EKS nodes | `string` | n/a | yes |
-| eks_remote_access_security_group_id | Security group ID for remote access to EKS nodes | `string` | n/a | yes |
+| eks_remote_access_ec2_keypair_name | Name of the EC2 key pair for SSH access to EKS nodes. If not provided, SSH access is disabled (use SSM instead) | `string` | `null` | no |
+| eks_remote_access_security_group_id | Security group ID for SSH access to EKS nodes. Only required if eks_remote_access_ec2_keypair_name is provided | `string` | `null` | no |
 | endpoint_public_access | Indicates whether the EKS cluster endpoint is publicly accessible | `bool` | `true` | no |
 | endpoint_private_access | Indicates whether the EKS cluster endpoint is privately accessible | `bool` | `true` | no |
 | eks_cluster_version | The version of the EKS cluster | `string` | `"1.31"` | no |
@@ -86,6 +90,23 @@ This module creates:
 5. **KMS Key** for encrypting Kubernetes secrets at rest
 6. **VPC CNI Addon** for pod networking using AWS VPC IPs
 7. **CloudWatch Log Group** with 7-day retention for control plane logs
+8. **SSM Permissions** for secure node access via AWS Systems Manager Session Manager
+
+## Node Access
+
+**Recommended:** Use AWS Systems Manager Session Manager to access nodes:
+```bash
+# List EKS nodes
+aws ec2 describe-instances \
+  --filters "Name=tag:eks:cluster-name,Values=<cluster-name>" \
+  --query "Reservations[].Instances[].InstanceId" \
+  --output text
+
+# Start SSM session
+aws ssm start-session --target <instance-id>
+```
+
+**Alternative:** SSH access can be enabled by providing `eks_remote_access_ec2_keypair_name` and `eks_remote_access_security_group_id`, but this requires additional network configuration for private subnets.
 
 ## IRSA (IAM Roles for Service Accounts)
 

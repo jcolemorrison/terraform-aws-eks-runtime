@@ -13,14 +13,34 @@ output "eks_cluster_api_endpoint" {
   description = "API endpoint for the EKS cluster"
 }
 
+output "eks_cluster_certificate_authority_data" {
+  value       = aws_eks_cluster.cluster.certificate_authority[0].data
+  description = "Base64 encoded certificate data required to communicate with the cluster"
+}
+
+output "eks_cluster_version" {
+  value       = aws_eks_cluster.cluster.version
+  description = "Kubernetes version of the EKS cluster"
+}
+
 output "eks_cluster_role_name" {
   value       = aws_iam_role.eks_cluster.name
   description = "The name of the IAM role for the EKS cluster"
 }
 
+output "eks_cluster_role_arn" {
+  value       = aws_iam_role.eks_cluster.arn
+  description = "The ARN of the IAM role for the EKS cluster"
+}
+
 output "eks_node_group_role_name" {
   value       = aws_iam_role.eks_node_group.name
   description = "The name of the IAM role for the EKS node group"
+}
+
+output "eks_node_group_role_arn" {
+  value       = aws_iam_role.eks_node_group.arn
+  description = "The ARN of the IAM role for the EKS node group"
 }
 
 output "eks_cluster_security_group_id" {

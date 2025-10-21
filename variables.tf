@@ -50,14 +50,16 @@ variable "node_group_instance_types" {
   default     = null
 }
 
-variable "eks_remote_access_ec2_kepair_name" {
-  description = "Name of the EC2 key pair for remote access to EKS nodes"
+variable "eks_remote_access_ec2_keypair_name" {
+  description = "Name of the EC2 key pair for SSH access to EKS nodes. If not provided, remote access via SSH will be disabled (use SSM instead)"
   type        = string
+  default     = null
 }
 
 variable "eks_remote_access_security_group_id" {
-  description = "Security group ID for remote access to EKS nodes"
+  description = "Security group ID for remote access to EKS nodes. Only required if eks_remote_access_ec2_keypair_name is provided"
   type        = string
+  default     = null
 }
 
 variable "node_group_max_unavailable" {

@@ -64,6 +64,12 @@ resource "aws_iam_role_policy_attachment" "node_group_AmazonEC2ContainerRegistry
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+# https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmazonSSMManagedInstanceCore.html
+resource "aws_iam_role_policy_attachment" "node_group_AmazonSSMManagedInstanceCore" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
 # Policy document for the KMS key
 data "aws_iam_policy_document" "eks_kms" {
 

@@ -38,13 +38,12 @@ resource "aws_eks_node_group" "node_group" {
     min_size     = var.node_group_min_size
   }
 
-  remote_access {
-    ec2_ssh_key = var.eks_remote_access_ec2_kepair_name
-
-    # Note: to access the EKS managed node group security group, use aws_eks_cluster.cluster.vpc_config.0.cluster_security_group_id
-    source_security_group_ids = [
-      var.eks_remote_access_security_group_id,
-    ]
+  dynamic "remote_access" {
+    for_each = var.eks_remote_access_ec2_keypair_name != null ? [1] : []
+    content {
+      ec2_ssh_key               = var.eks_remote_access_ec2_keypair_name
+      source_security_group_ids = var.eks_remote_access_security_group_id != null ? [var.eks_remote_access_security_group_id] : null
+    }
   }
 
   update_config {
